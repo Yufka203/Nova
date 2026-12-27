@@ -1,11 +1,17 @@
 {
   "name": "nova-language",
   "displayName": "Nova Engine – Nova",
-  "description": "Nova v0.1 için IntelliSense, canlı hata denetimi ve program çalıştırma.",
-  "activationEvents": ["onLanguage:nova"],
+  "description": "Nova v0.2 için IntelliSense, canlı hata denetimi ve program çalıştırma.",
+  "activationEvents": [
+    "onLanguage:nova"
+  ],
   "publisher": "nova-engine",
   "main": "./extension.js",
-  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "version": "0.1.0",
   "engines": {
     "vscode": "^1.80.0"
@@ -16,23 +22,50 @@
   ],
   "contributes": {
     "commands": [
-      { "command": "nova.run", "title": "Nova: Dosyayı Çalıştır", "icon": "$(play)", "enablement": "editorLangId == nova" }
+      {
+        "command": "nova.inspect",
+        "title": "Nova: Oyun Alanlarını Düzenle",
+        "icon": "$(settings-gear)",
+        "enablement": "editorLangId == nova"
+      },
+      {
+        "command": "nova.run",
+        "title": "Nova: Dosyayı Çalıştır",
+        "icon": "$(play)",
+        "enablement": "editorLangId == nova"
+      }
     ],
     "menus": {
       "editor/title": [
-        { "command": "nova.run", "when": "resourceLangId == nova", "group": "navigation@1" }
+        { "command": "nova.inspect", "when": "resourceLangId == nova", "group": "navigation@2" },
+        {
+          "command": "nova.run",
+          "when": "resourceLangId == nova",
+          "group": "navigation@1"
+        }
       ]
     },
     "keybindings": [
-      { "command": "nova.run", "key": "ctrl+f5", "when": "editorTextFocus && editorLangId == nova" }
+      {
+        "command": "nova.run",
+        "key": "ctrl+f5",
+        "when": "editorTextFocus && editorLangId == nova"
+      }
     ],
     "iconThemes": [
-      { "id": "nova-perfect-mocha", "label": "Catppuccin Perfect Mocha + Nova", "path": "./mocha/theme.json" }
+      {
+        "id": "nova-perfect-mocha",
+        "label": "Catppuccin Perfect Mocha + Nova",
+        "path": "./mocha/theme.json"
+      }
     ],
     "languages": [
       {
         "id": "nova",
-        "icon": { "light": "./nova.svg", "dark": "./nova.svg" },
+        "icon": {
+          "light": "./nova.svg",
+          "dark": "./nova.svg"
+        },
         "aliases": [
           "Nova",
           "nova"
@@ -55,6 +88,46 @@
         "language": "nova",
         "path": "./snippets/nova.json"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Nova",
+      "properties": {
+        "nova.axes": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": { "type": "number", "minimum": -1, "maximum": 1 },
+          "description": "Simülasyonda sabit girdi eksenleri. Örneğin horizontal için 1."
+        },
+        "nova.buttons": {
+          "type": "array", "items": { "type": "string" }, "default": [],
+          "description": "Simülasyon boyunca basılı olan düğmeler."
+        },
+        "nova.showEvents": {
+          "type": "boolean", "default": false,
+          "description": "emit ile gönderilen olayları çıktı panelinde göster."
+        },
+        "nova.frames": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Her çalıştırmada kaç kare simüle edilsin?"
+        },
+        "nova.fixedFps": {
+          "type": "number",
+          "default": 60,
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Saniye başına sabit fizik adımı sayısı."
+        },
+        "nova.fps": {
+          "type": "number",
+          "default": 60,
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Simülasyonun saniye başına kare sayısı."
+        }
+      }
+    }
   }
 }

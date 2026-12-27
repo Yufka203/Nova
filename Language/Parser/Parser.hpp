@@ -2,7 +2,8 @@
 #include "Lexer.hpp"
 
 namespace nova {
-enum class NodeKind { Declaration, Assignment, Print, Binary, Unary, Group, Name, Literal };
+enum class NodeKind { Declaration, Assignment, Print, Binary, Unary, Group, Name, Literal,
+                      Block, If, While, Break, Continue, Call, Member, Frame, Expose, Constant, Function, Parameter, Return, CallStatement, MemberAssignment, Start, Fixed, For };
 
 struct Node {
     NodeKind kind;

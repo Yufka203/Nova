@@ -11,7 +11,7 @@ if (Test-Path $install) {
 }
 New-Item -ItemType Directory -Path "$install\bin","$install\mocha" -Force | Out-Null
 Copy-Item $exe -Destination "$install\bin" -Force
-foreach ($entry in 'package.json','extension.js','intellisense.js','nova.svg','language-configuration.json','snippets','syntaxes') {
+foreach ($entry in 'package.json','extension.js','intellisense.js','language.js','inspector.js','nova.svg','language-configuration.json','snippets','syntaxes') {
     Copy-Item "$PSScriptRoot\$entry" -Destination $install -Recurse -Force
 }
 Copy-Item "$dest\theme.json","$dest\LICENSE*" -Destination "$install\mocha" -Force

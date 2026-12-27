@@ -26,6 +26,14 @@ void invalid(std::string_view source, std::string_view code, size_t line, size_t
 
 int main() {
     valid("// boş", "");
+    valid("if (!a || b && x + 1 >= 4) { x += 3; } else {}",
+          "(if (|| (! a) (&& b (>= (+ x 1) 4))) (block (= x (+ x 3))) (block))\n");
+    valid("on frame(float dt) { print(Vector3(1, 2, 3).z * dt); }",
+          "(on frame dt (block (print (* (.z (Vector3 1 2 3)) dt))))\n");
+    invalid("while(true) {", "N201", 1, 14);
+    invalid("on frame(int dt) {}", "N201", 1, 10);
+    invalid("if (x) print(x);", "N201", 1, 8);
+    invalid("print(f(1,));", "N202", 1, 11);
     valid("int x = 7; x = x - 2; print(x);",
           "(declare int x 7)\n(= x (- x 2))\n(print x)\n");
     valid("float t=1.5; bool b=true; string s=\"A B\"; b=false;",

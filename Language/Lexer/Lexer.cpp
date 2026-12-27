@@ -6,7 +6,11 @@ std::string_view name(Kind kind) {
     static constexpr std::array names{
         "INT", "FLOAT", "BOOL", "STRING", "TRUE", "FALSE", "PRINT", "IDENT",
         "INT_LITERAL", "FLOAT_LITERAL", "STRING_LITERAL", "PLUS", "MINUS", "STAR",
-        "SLASH", "PERCENT", "ASSIGN", "LPAREN", "RPAREN", "SEMICOLON", "EOF"
+        "SLASH", "PERCENT", "ASSIGN", "LPAREN", "RPAREN", "SEMICOLON",
+        "IF", "ELSE", "WHILE", "BREAK", "CONTINUE", "CONST", "VECTOR3",
+        "LBRACE", "RBRACE", "COMMA", "DOT", "EQ", "NE", "NOT",
+        "LT", "LE", "GT", "GE", "AND", "OR",
+        "ADD_ASSIGN", "SUB_ASSIGN", "MUL_ASSIGN", "DIV_ASSIGN", "MOD_ASSIGN", "VOID", "RETURN", "FOR", "EOF"
     };
     static_assert(names.size() == static_cast<std::size_t>(Kind::End) + 1);
     return names.at(static_cast<std::size_t>(kind));
@@ -26,6 +30,16 @@ Kind wordKind(std::string_view word) {
     if (word == "true") return Kind::True;
     if (word == "false") return Kind::False;
     if (word == "print") return Kind::Print;
+    if (word == "return") return Kind::Return;
+    if (word == "void") return Kind::Void;
+    if (word == "if") return Kind::If;
+    if (word == "else") return Kind::Else;
+    if (word == "for") return Kind::For;
+    if (word == "while") return Kind::While;
+    if (word == "break") return Kind::Break;
+    if (word == "continue") return Kind::Continue;
+    if (word == "const") return Kind::Const;
+    if (word == "Vector3") return Kind::Vector3;
     return Kind::Identifier;
 }
 
@@ -67,6 +81,14 @@ class Scanner {
         while (!done()) {
             if (peek() == '/' && peek(1) == '/') {
                 while (!done() && peek() != '\n' && peek() != '\r') advance();
+            } else if (peek() == '/' && peek(1) == '*') {
+                Position start = pos;
+                advance();
+                advance();
+                while (!done() && !(peek() == '*' && peek(1) == '/')) advance();
+                if (done()) throw LexError("N104", start, "Blok yorumu kapatılmadı.");
+                advance();
+                advance();
             } else if (peek() == ' ' || peek() == '\t' || peek() == '\n' ||
                        (peek() == '\r' && peek(1) == '\n')) {
                 advance();
@@ -107,14 +129,34 @@ class Scanner {
             while (digit(peek())) advance();
             return Kind::FloatLiteral;
         }
+        auto match = [&](char expected) {
+            if (peek() != expected) return false;
+            advance();
+            return true;
+        };
         switch (c) {
+            case '{': return Kind::LeftBrace;
+            case '}': return Kind::RightBrace;
+            case ',': return Kind::Comma;
+            case '.':
+                if (!letter(peek())) throw LexError("N101", start, "Noktadan sonra alan adı bekleniyordu.");
+                return Kind::Dot;
+            case '!': return match('=') ? Kind::NotEqual : Kind::Not;
+            case '<': return match('=') ? Kind::LessEqual : Kind::Less;
+            case '>': return match('=') ? Kind::GreaterEqual : Kind::Greater;
+            case '&':
+                if (match('&')) return Kind::And;
+                throw LexError("N101", start, "Mantıksal ve için && kullanın.");
+            case '|':
+                if (match('|')) return Kind::Or;
+                throw LexError("N101", start, "Mantıksal veya için || kullanın.");
             case '"': return stringLiteral(start);
-            case '+': return Kind::Plus;
-            case '-': return Kind::Minus;
-            case '*': return Kind::Star;
-            case '/': return Kind::Slash;
-            case '%': return Kind::Percent;
-            case '=': return Kind::Assign;
+            case '+': return match('=') ? Kind::AddAssign : Kind::Plus;
+            case '-': return match('=') ? Kind::SubAssign : Kind::Minus;
+            case '*': return match('=') ? Kind::MulAssign : Kind::Star;
+            case '/': return match('=') ? Kind::DivAssign : Kind::Slash;
+            case '%': return match('=') ? Kind::ModAssign : Kind::Percent;
+            case '=': return match('=') ? Kind::Equal : Kind::Assign;
             case '(': return Kind::LeftParen;
             case ')': return Kind::RightParen;
             case ';': return Kind::Semicolon;

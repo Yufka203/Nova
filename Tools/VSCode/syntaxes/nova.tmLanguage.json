@@ -7,6 +7,11 @@
       "match": "//.*$"
     },
     {
+      "name": "comment.block.nova",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
       "name": "string.quoted.double.nova",
       "begin": "\"",
       "end": "\"|$",
@@ -22,8 +27,24 @@
       ]
     },
     {
+      "name": "keyword.control.nova",
+      "match": "\\b(?:if|else|for|while|break|continue|return|on|frame|start|fixed)\\b"
+    },
+    {
+      "name": "storage.modifier.nova",
+      "match": "\\bconst\\b"
+    },
+    {
+      "name": "constant.language.vector.nova",
+      "match": "(?<=\\.)(?:Forward|Up|Right|One|Zero)\\b"
+    },
+    {
+      "name": "variable.other.property.nova",
+      "match": "(?<=\\.)[xyz]\\b"
+    },
+    {
       "name": "storage.type.nova",
-      "match": "\\b(?:int|float|string|bool)\\b"
+      "match": "\\b(?:int|float|string|bool|Vector3|void)\\b"
     },
     {
       "name": "constant.language.boolean.nova",
@@ -31,19 +52,27 @@
     },
     {
       "name": "support.function.nova",
-      "match": "\\bprint\\b"
+      "match": "\\b(?:Vector3|abs|min|max|clamp|lerp|moveTowards|sin|cos|sqrt|floor|ceil|round|length|distance|normalize|dot|cross|button|pressed|released|emit|radians|degrees|atan2|rotateY|smoothstep|reflect|randomInt|random|seed|axis|toString|print|expose)\\b(?=\\s*\\()"
     },
     {
       "name": "constant.numeric.nova",
       "match": "[0-9]+(?:\\.[0-9]+)?"
     },
     {
+      "name": "entity.name.function.nova",
+      "match": "[A-Za-z_][A-Za-z_0-9]*(?=\\s*\\()"
+    },
+    {
       "name": "variable.other.nova",
       "match": "[A-Za-z_][A-Za-z_0-9]*"
     },
     {
+      "name": "keyword.operator.logical.nova",
+      "match": "==|!=|>=|<=|&&|\\|\\||[!<>]"
+    },
+    {
       "name": "keyword.operator.assignment.nova",
-      "match": "="
+      "match": "[-+*/%]?="
     },
     {
       "name": "keyword.operator.arithmetic.nova",
@@ -60,6 +89,10 @@
     {
       "name": "punctuation.terminator.statement.nova",
       "match": ";"
+    },
+    {
+      "name": "punctuation.separator.nova",
+      "match": "[{},.]"
     },
     {
       "name": "invalid.illegal.nova",

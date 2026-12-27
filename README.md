@@ -1,38 +1,84 @@
-# Nova Engine · Nova v0.1
+# Nova Engine · Nova v0.2
 
-Nova araçları C++20 ile yazılmıştır. [Dil tasarımı](Docs/Nova-v0.1.md) sözdizimini açıklar. Yorumlayıcı ad ve tip denetiminden sonra sözdizimi ağacını doğrudan çalıştırır.
+Nova, oyun mantığını C# benzeri bir sözdizimiyle yazmak için geliştirilen bir betik dilidir. C++20 çalışma zamanı kaynak kodu bir kez derler. Her oyun nesnesi aynı komutları kullanırken kendi değişkenlerini, girdilerini ve olaylarını saklar.
 
-## VS Code
+```nova
+expose(0, 12) float speed = 3;
+Vector3 position = Vector3.Zero;
 
-Windows'ta önce aşağıdaki Release derlemesini tamamla. VS Code ve Catppuccin Perfect Icons kurulu olmalı. PowerShell 7 içinde `.\Tools\VSCode\Install.ps1` çalıştır. VS Code'da **Developer: Reload Window** komutuyla pencereyi yenile.
+on frame(float dt) {
+    position += Vector3.Forward * speed * dt;
+    print(position);
+}
+```
 
-**IntelliSense** yazarken anahtar kelimeleri ve önceki bildirimlerdeki değişkenleri tipleriyle önerir. **Ctrl+Space** ile listeyi elle açabilirsin. Örneğin `int health = 100;` satırının ardından `print(hea` yazınca `health` önerilir.
+Bu örnek saniyede üç birim ileri gider. VS Code'daki dişli düğmesiyle hızı değiştirip aynı dosyayı tekrar çalıştırabilirsin.
 
-Kaydedilmemiş metin de denetlenir. İlk tarama, sözdizimi, ad veya tip hatası kırmızı çizgi ve **Problems** panelinde gösterilir. Düzelttiğinde sıradaki hata görünür. Denetim programı çalıştırmaz. Sıfıra bölme gibi çalışma zamanı hataları çalıştırırken bildirilir.
+[**Dil ve motor kılavuzu**](Docs/Nova-v0.2.md) · [**C++ arayüzü**](Language/Runtime/Nova.hpp) · [İlk dil tasarımı](Docs/Nova-v0.1.md)
 
-Bir `.nova` dosyasında **Ctrl+F5** veya sağ üstteki ▶ düğmesiyle açık metni çalıştır. Kaydedilmemiş değişiklikler de çalışır. Sonuçlar **Output → Nova** panelinde görünür. Çalışma süresi 10 saniye, çıktı sınırı 4 MiB'dir.
+## Windows'ta derleme
 
-Kurulum, Catppuccin Perfect Mocha simgelerini ve derlenmiş yorumlayıcıyı yerel eklentiye kopyalar. Kod değiştiğinde kurulumu tekrarla.
-
-## Windows'ta derleme ve test
-
-Visual Studio Developer PowerShell içinde proje klasöründe çalıştır.
+Visual Studio'nun C++ masaüstü araçları, Windows SDK ve CMake ile Developer PowerShell'de proje kökünden çalıştır. Python 3 kuruluysa ek testler de etkinleşir.
 
 ```powershell
 cmake -S . -B build
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
-.\build\Release\nova.exe --check Examples\IlkProgram.nova
 .\build\Release\nova.exe Examples\IlkProgram.nova
 ```
 
-## Örnek programı inceleme
+İlk program sırasıyla `Nova`, `1` ve `30` yazar.
 
-İlk komut sözcükleri ve konumlarını, ikincisi AST'yi gösterir.
+## Deneyebileceğin örnekler
+
+| Örnek | Neyi gösterir? |
+|---|---|
+| [Combat.nova](Examples/Combat.nova) | Zırh, hasar, can sınırı ve oyun sonu |
+| [MovingPlatform.nova](Examples/MovingPlatform.nova) | Saniye cinsinden hareket, ayarlanabilir hız |
+| [Patrol.nova](Examples/Patrol.nova) | Dört hedef, dönüş, sabit fizik adımı ve hedefe varış |
+| [Player.nova](Examples/Player.nova) ve [Host.cpp](Examples/Host.cpp) | Çapraz yürüyüş, zıplama, yere iniş ve motora olay gönderme |
 
 ```powershell
-.\build\Release\nova-lex.exe Examples\IlkProgram.nova
-.\build\Release\nova-lex.exe --ast Examples\IlkProgram.nova
+.\build\Release\nova.exe Examples\Combat.nova
+.\build\Release\nova.exe --frames 4 --dt 0.5 --set speed=6 Examples\MovingPlatform.nova
+.\build\Release\nova.exe --frames 300 --events --watch position Examples\Patrol.nova
+.\build\Release\nova_host.exe Examples\Player.nova
 ```
 
-Örneğin `int result = a + b;` bildirimi `(declare int result (+ a b))` olarak görünür.
+Son komut grafik penceresi açmadan 120 FPS ve 60 Hz fizik ile iki saniyeyi simüle eder. Bir zıplama, bir iniş ve toplam sekiz birimlik yatay hareket beklenir.
+
+## VS Code
+
+Windows'ta `code` komutu ve Catppuccin Perfect Icons eklentisi kurulu olmalı. Release derlemesinden sonra PowerShell 7 ile `.\Tools\VSCode\Install.ps1` çalıştır. VS Code'da **Developer: Reload Window** komutunu seç. Kurulum, derlenmiş Nova yürütücüsünü ve yerel Mocha simgelerini eklentiye kopyalar. Kaynak veya eklenti kodunu güncellediğinde bu adımları tekrarla.
+
+| Kısayol veya komut | İşlev |
+|---|---|
+| **Ctrl+F5** veya ▶ | Açık metni kaydetmeden çalıştırır. Sonuç **Output → Nova** panelindedir. |
+| **Ctrl+Space** | Kapsamdaki değişkenleri, fonksiyonları ve üyeleri önerir. |
+| **Ctrl+Shift+Space** | Fonksiyon parametrelerini gösterir. |
+| **F12** | Yerel değişkenin veya fonksiyonun tanımına gider. |
+| **Ctrl+.** | Eksik noktalı virgül için hızlı düzeltme önerir. |
+| **Nova: Oyun Alanlarını Düzenle** | `expose` değerlerini dosya bazında saklar veya sıfırlar. |
+
+Canlı denetim kodu çalıştırmadan ilk hatayı kırmızı çizgi ve **Problems** panelinde gösterir. Çalışma zamanı hataları çalıştırırken bildirilir. Eklenti çalıştırmayı 10 saniye ve 4 MiB çıktı ile sınırlar.
+
+### Girdi simülasyonu
+
+Örneğin `Player.nova` için çalışma alanı ayarlarında şu değerleri kullanabilirsin. Bu ayarlar açık çalışma alanındaki tüm Nova dosyalarına uygulanır.
+
+```json
+{
+  "nova.frames": 120,
+  "nova.fps": 60,
+  "nova.fixedFps": 60,
+  "nova.axes": { "horizontal": 1 },
+  "nova.buttons": ["jump"],
+  "nova.showEvents": true
+}
+```
+
+Varsayılan çalışma bir kare sürer. Komut satırı ve VS Code sabit girdi simüle eder. Canlı girdi C++ uygulamasından gelir.
+
+## Projenin kapsamı
+
+Bu sürümde komut satırı araçları, derleyici, bellek içi sanal makine, C++ motor bağlantısı ve VS Code desteği bulunur. Grafik çizimi, çarpışma motoru, sahne kaydı ve görsel sahne editörü henüz yoktur.

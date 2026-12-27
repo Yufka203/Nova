@@ -44,6 +44,9 @@ int main() {
     const std::string escapes = R"("// \" \\ \n \r \t")";
     check(lex(escapes).at(0).lexeme == escapes, "Kaçışlar");
     error("int @x", "N101", 1, 5);
+    error("  /*", "N104", 1, 3);
+    error("true | false", "N101", 1, 6);
+    check(lex("/* **/ x /*\r\n */ >= y")[1].kind == K::GreaterEqual, "Blok yorumu");
     error("1.", "N101", 1, 2);
     error("//\xff", "N101", 1, 3);
     error("\"a\n", "N102", 1, 1);

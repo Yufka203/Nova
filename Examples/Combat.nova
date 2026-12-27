@@ -1,0 +1,24 @@
+const int maximumHealth = 100;
+int health = maximumHealth;
+int armor = 5;
+
+int damageAfterArmor(int power, int defense) {
+    return max(0, power - defense);
+}
+
+void hit(int power) {
+    if (health == 0) { return; }
+    int damage = damageAfterArmor(power, armor);
+    health = clamp(health - damage, 0, maximumHealth);
+    print("Can: " + toString(health));
+    if (health == 0) {
+        emit("defeated", damage);
+        print("Oyun bitti");
+    }
+}
+
+int turn = 0;
+while (turn < 10 && health > 0) {
+    turn += 1;
+    hit(30);
+}

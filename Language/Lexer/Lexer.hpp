@@ -10,7 +10,11 @@ namespace nova {
 enum class Kind {
     Int, Float, Bool, String, True, False, Print, Identifier,
     IntLiteral, FloatLiteral, StringLiteral, Plus, Minus, Star, Slash,
-    Percent, Assign, LeftParen, RightParen, Semicolon, End
+    Percent, Assign, LeftParen, RightParen, Semicolon,
+    If, Else, While, Break, Continue, Const, Vector3,
+    LeftBrace, RightBrace, Comma, Dot, Equal, NotEqual, Not,
+    Less, LessEqual, Greater, GreaterEqual, And, Or,
+    AddAssign, SubAssign, MulAssign, DivAssign, ModAssign, Void, Return, For, End
 };
 
 struct Position {
