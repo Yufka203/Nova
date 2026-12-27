@@ -1,0 +1,27 @@
+{
+  "int değişkeni": {
+    "prefix": "int",
+    "body": "int ${1:isim} = ${2:0};$0",
+    "description": "int değişkeni tanımla"
+  },
+  "float değişkeni": {
+    "prefix": "float",
+    "body": "float ${1:isim} = ${2:0.0};$0",
+    "description": "float değişkeni tanımla"
+  },
+  "string değişkeni": {
+    "prefix": "string",
+    "body": "string ${1:isim} = \"${2:metin}\";$0",
+    "description": "string değişkeni tanımla"
+  },
+  "bool değişkeni": {
+    "prefix": "bool",
+    "body": "bool ${1:isim} = ${2:true};$0",
+    "description": "bool değişkeni tanımla"
+  },
+  "Ekrana yaz": {
+    "prefix": "print",
+    "body": "print(${1:isim});$0",
+    "description": "Bir ifadeyi ekrana yaz"
+  }
+}

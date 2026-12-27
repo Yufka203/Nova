@@ -1,0 +1,69 @@
+{
+  "name": "Nova",
+  "scopeName": "source.nova",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.nova",
+      "match": "//.*$"
+    },
+    {
+      "name": "string.quoted.double.nova",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.nova",
+          "match": "\\\\[\"\\\\nrt]"
+        },
+        {
+          "name": "invalid.illegal.escape.nova",
+          "match": "\\\\(?:.|$)"
+        }
+      ]
+    },
+    {
+      "name": "storage.type.nova",
+      "match": "\\b(?:int|float|string|bool)\\b"
+    },
+    {
+      "name": "constant.language.boolean.nova",
+      "match": "\\b(?:true|false)\\b"
+    },
+    {
+      "name": "support.function.nova",
+      "match": "\\bprint\\b"
+    },
+    {
+      "name": "constant.numeric.nova",
+      "match": "[0-9]+(?:\\.[0-9]+)?"
+    },
+    {
+      "name": "variable.other.nova",
+      "match": "[A-Za-z_][A-Za-z_0-9]*"
+    },
+    {
+      "name": "keyword.operator.assignment.nova",
+      "match": "="
+    },
+    {
+      "name": "keyword.operator.arithmetic.nova",
+      "match": "[-+*/%]"
+    },
+    {
+      "name": "punctuation.section.parens.begin.nova",
+      "match": "\\("
+    },
+    {
+      "name": "punctuation.section.parens.end.nova",
+      "match": "\\)"
+    },
+    {
+      "name": "punctuation.terminator.statement.nova",
+      "match": ";"
+    },
+    {
+      "name": "invalid.illegal.nova",
+      "match": "\\S"
+    }
+  ]
+}

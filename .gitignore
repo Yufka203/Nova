@@ -1,0 +1,6 @@
+/build/
+/Tools/VSCode/mocha/
+/.vs/
+/.env
+/.env.*
+__pycache__/
