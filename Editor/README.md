@@ -58,12 +58,46 @@ Bu örneği bir küpe bağladığında küp Y ekseninde döner. Motor şu isteğ
 
 **Oynat** sırasında tek bir yerel C++ işlemi sahnedeki etkin betikleri derler. Aynı kaynak bir kez derlenir. İlk hata oynatmayı durdurur. **Durdur** çalışma kopyalarını atar ve sahneyi başlangıç durumuna getirir.
 
+## 3D fizik
+
+**Dosya → Fizik örneği** ile Fizik Atölyesi'ni aç. **F5** ile başlat, **WASD** ile kutulara çarp ve **Boşluk** ile zıpla. Sağdaki platforma girdiğinde konsolda hedef mesajını görebilirsin. **Esc** başlangıç sahnesini geri yükler.
+
+![Fizik Atölyesi ve özellikler paneli](../Docs/Nova-Physics.png)
+
+Bir modeli seç ve **Özellikler → Fizik bileşeni ekle** menüsünü aç.
+
+- **Box Collider** veya **Sphere Collider** modelin yerel sınırlarına oturur. Merkezi ve boyutları düzenleyebilirsin. Küre yarıçapı en büyük ölçek bileşenini kullanır. Yeşil çizgiler katı yüzeyi, turuncu çizgiler geçişe izin veren tetikleyiciyi gösterir.
+- Zemin için yalnızca Collider yeterli. Düşen nesneye ayrıca **Rigidbody** ekle. Kütle kilogram cinsindendir. Sönüm, dönüş kilidi ve yerçekimi ayarları gövdeye aittir. Collider olmadan gövde yüzeylerden geçer. Sekme katsayıları çarpıldığı için sekme istiyorsan iki yüzeyde de sıfırdan büyük değer seç.
+- Dinamik gövdenin konumunu ve dönüşünü fizik motoru yönetir. Betiğin `position` ve `rotation` kanallarını kullanmak için **Kinematik** seç. Bu modda kuvvetler gövdeyi etkilemez. Fizik bileşenli nesnelerin ölçeği oynatma başında sabitlenir.
+- Simülasyon cannon-es ile 60 Hz çalışır. Birim metredir ve yerçekimi Y yönünde −9,81 m/s² değerindedir. Fizik içeren sahnelerde her adımda Nova'nın `fixed` ve `frame` işleyicileri çalışır. Temas sorguları bir önceki adımın sonucunu okur.
+
+```nova
+on fixed(float dt) {
+    if (isGrounded() && pressed("jump")) {
+        addImpulse(Vector3(0, 6, 0));
+    }
+    if (triggerEnter()) { print("Hedef"); }
+}
+```
+
+| Nova fonksiyonu | Etkisi |
+| --- | --- |
+| `addForce(Vector3)`, `addImpulse(Vector3)` | Bir adım için kuvvet (N) veya anlık itki (N·s) uygular. |
+| `bodyVelocity()`, `setVelocity(Vector3)` | Dünya koordinatlarında hızı okur veya ayarlar (m/s). |
+| `isGrounded()` | Alttan destekleyen katı bir yüzey varsa doğru döner. |
+| `collisionEnter()`, `collisionStay()`, `collisionExit()` | Herhangi bir katı temasın başladığını, mevcut olduğunu veya bittiğini bildirir. |
+| `triggerEnter()`, `triggerStay()`, `triggerExit()` | Aynı sorguları tetikleyici örtüşmeleri için yapar. |
+
+Komutları `on start` veya `on fixed` içinde kullan. Komut satırı yorumlayıcısı sahne oluşturmaz. C++ uygulamaları `Instance::setPhysics` ve `Instance::onPhysicsCommand` ile kendi simülasyonlarını bağlayabilir.
+
+Her nesne tek Collider kullanır. Temaslar nesne bazında doğru/yanlış döner. Sürekli çarpışma algılama yoktur, çok hızlı nesneler ince yüzeyleri aşabilir.
+
 ## Dosya biçimi ve sınırlar
 
 - `.novascene` sürüm 1, JSON biçimindedir. Nesneler, betikler, alan ayarları ve içe aktarılan model verileri aynı dosyada saklanır. Harici dosya değişiklikleri izlenmez.
 - Statik GLB 2.0 modelleri desteklenir. Dokuları ve geometriyi aynı GLB dosyasına göm. İskelet, animasyon oynatma, harici dosyalar ve ek çözücü gerektiren sıkıştırma biçimleri desteklenmez.
 - Sahne 24 MiB, 500 nesne, 64 model ve 100 betikle sınırlıdır. Nesne başına bir betik bağlanır. GLB verisi Base64 olarak saklandığından sahnede daha fazla alan kaplar.
-- Bu sürümde sahne listesi düzdür. Ebeveyn-çocuk dönüşümleri, fiziksel çarpışma ve bağımsız oyun paketi dışa aktarma henüz yoktur.
+- Bu sürümde sahne listesi düzdür. Ebeveyn-çocuk dönüşümleri ve bağımsız oyun paketi dışa aktarma henüz yoktur.
 
 ## Geliştirici komutları
 

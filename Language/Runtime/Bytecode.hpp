@@ -44,7 +44,8 @@ struct Code {
 enum class Function {
     Vector, Abs, Min, Max, Clamp, Lerp, Sin, Cos, Sqrt, Floor, Ceil, Round,
     Length, Distance, Normalize, Dot, Cross, MoveTowards, ToString, Axis, Button, Pressed, Released, Emit,
-    Radians, Degrees, Atan2, RotateY, SmoothStep, Reflect, RandomInt, Random, Seed
+    Radians, Degrees, Atan2, RotateY, SmoothStep, Reflect, RandomInt, Random, Seed,
+    AddForce, AddImpulse, SetVelocity, BodyVelocity, IsGrounded, CollisionEnter, CollisionStay, CollisionExit, TriggerEnter, TriggerStay, TriggerExit
 };
 
 struct Signature {

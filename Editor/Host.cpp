@@ -75,6 +75,9 @@ int main() {
                     [&](std::string_view event, const nova::Value& value) {
                         log(std::string(event) + " → " + nova::display(value));
                     });
+                obj->onPhysicsCommand([&](std::string_view command, nova::Vector3 v) {
+                    std::cout << "p " << id << ' ' << command << ' ' << v.x << ' ' << v.y << ' ' << v.z << '\n';
+                });
                 std::string name;
                 float value;
                 while (in >> name) {
@@ -93,9 +96,18 @@ int main() {
                 actors.push_back(std::move(actor));
                 continue;
             }
+            auto readPhysics = [&](Actor& actor) {
+                nova::PhysicsState s;
+                if (!(in >> s.velocity.x >> s.velocity.y >> s.velocity.z
+                         >> s.isGrounded >> s.collisionEnter >> s.collisionStay >> s.collisionExit
+                         >> s.triggerEnter >> s.triggerStay >> s.triggerExit))
+                    throw std::invalid_argument("Fizik verisi eksik.");
+                actor.instance->setPhysics(s);
+            };
             if (cmd == "start") {
                 for (auto& a : actors) {
                     id = a.id;
+                    readPhysics(a);
                     a.instance->start();
                     snapshot(a);
                 }
@@ -106,6 +118,7 @@ int main() {
                 if (!(in >> dt >> x >> z >> jump)) throw std::invalid_argument("Kare verisi eksik.");
                 for (auto& a : actors) {
                     id = a.id;
+                    readPhysics(a);
                     a.instance->setAxis("horizontal", x);
                     a.instance->setAxis("vertical", z);
                     a.instance->setButton("jump", jump != 0);

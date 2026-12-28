@@ -91,9 +91,11 @@ app.whenReady().then(() => {
   listen('test', async (action, data) => {
     if (!smoke) return false
     if (action === 'capture') {
+      await win.webContents.capturePage()
+      await new Promise(resolve=>setTimeout(resolve,250))
       const image = await win.webContents.capturePage()
       const preview=image.resize({width:1480})
-      await fs.writeFile(at('../build/editor-' + (data === 'play' ? 'play' : 'scene') + '.png'), preview.toPNG())
+      await fs.writeFile(at('../build/editor-' + (['play','physics'].includes(data) ? data : 'scene') + '.png'), preview.toPNG())
     }
     if (action === 'done') {
       console.log(data || 'NOVA_EDITOR_OK')

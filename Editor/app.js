@@ -1,6 +1,6 @@
 import { catalog, loadAsset, registerAsset, clearAssets } from './models.js'
 import { createWorld, thumbnail } from './world.js'
-import { object, special, sceneOf, validate, scriptTemplate } from './scene.js'
+import { object, special, sceneOf, physicsScene, rigidbody, collider, validate, scriptTemplate } from './scene.js'
 
 const $=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -103,9 +103,29 @@ const axes=['X','Y','Z'],colors=['#ff8291','#7adeb0','#80aaff']
 const transformLabels={p:'Konum',r:'Dönüş °',s:'Ölçek'}
 const section=(title,img,body,extra='')=>`<details open class="component"><summary>${icon(img)}${title}<span class="spacer"></span>${extra}</summary>${body}</details>`
 const line=(label,body)=>`<div class="line"><span title="${esc(label)}">${esc(label)}</span>${body}</div>`
+function quantity(label,key,value,min,max){
+  return line(label,`<input type="number" step="any" data-field="${key}" min="${min}" max="${max}" value="${value}">`)
+}
 function slider(label,key,value,min,max){
   const attr=`data-field="${esc(key)}" min="${min}" max="${max}" value="${value}"`
   return line(label,`<input type="range" step="${(max-min)/200||.01}" ${attr}><input type="number" step="any" ${attr}>`)
+}
+function physicsPanel(o){
+  const rb=o.rigidbody,c=o.collider
+  const toggle=(label,key,value)=>`<label class="line"><input type="checkbox" data-toggle="${key}" ${value?'checked':''}>${label}</label>`
+  const vector=(label,key)=>line(label,'<div class="xyz">'+c[key].map((v,i)=>
+    `<label><strong style="color:${colors[i]}">${axes[i]}</strong><input type="number" step=".1" data-shape="${key}" data-index="${i}" value="${v}"></label>`).join('')+'</div>')
+  const body=rb?section('Rigidbody','weight',
+    quantity('Kütle kg','rigidbody.mass',rb.mass,.01,10000)+
+    slider('Sönüm','rigidbody.damping',rb.damping,0,1)+
+    toggle('Yerçekimi','rigidbody.gravity',rb.gravity)+toggle('Kinematik','rigidbody.kinematic',rb.kinematic)+
+    toggle('Dönüşü kilitle','rigidbody.freezeRotation',rb.freezeRotation),
+    button('removeBody','x','Rigidbody kaldır')):''
+  const shape=c?section(c.shape==='sphere'?'Sphere Collider':'Box Collider','scan',
+    vector('Merkez','center')+(c.shape==='sphere'?quantity('Yarıçap','collider.radius',c.radius,.0005,100000):vector('Boyut','size'))+
+    toggle('Tetikleyici (Trigger)','collider.trigger',c.trigger)+slider('Sürtünme','collider.friction',c.friction,0,1)+
+    slider('Sekme','collider.bounce',c.bounce,0,1),button('removeCollider','x','Collider kaldır')):''
+  return body+shape
 }
 async function inspect(){
   const o=find(selected), panel=$('details')
@@ -124,8 +144,9 @@ async function inspect(){
     ${o.type==='camera'?section('Kamera','video',slider('Görüş °','fov',o.fov,10,120)+'<button class="full" data-action="align">Görünüme hizala</button>'):
       o.type==='light'?section('Yönlü ışık','sun',material+slider('Şiddet','power',o.power,0,15)):
       section('Görünüm','palette',line('Model',`<span>${esc(catalog[o.type][0])}</span>`)+(o.model?'':material))}
+    ${physicsPanel(o)}
     ${script?section('Nova Betiği','braces',attach):''}
-    <div class="addComponent"><button class="full" data-menu="scripts">${icon(script?'replace':'plus')}${script?'Betik değiştir':'Nova betiği ekle'}</button></div>
+    <div class="addComponent">${!special(o)&&(!o.rigidbody||!o.collider)?'<button class="full" data-menu="physics">'+icon('plus')+'Fizik bileşeni ekle</button>':''}<button class="full" data-menu="scripts">${icon(script?'replace':'plus')}${script?'Betik değiştir':'Nova betiği ekle'}</button></div>
     </fieldset>`
   icons()
   if(script){
@@ -150,7 +171,14 @@ function editInput(el,final){
     if(final)inspect()
     return
   }
-  if(el.dataset.vector){
+  if(el.dataset.toggle){
+    const [group,key]=el.dataset.toggle.split('.')
+    o[group][key]=el.checked
+  }else if(el.dataset.shape){
+    const key=el.dataset.shape,i=el.dataset.index
+    o.collider[key][i]=Math.max(key==='size'?.001:-100000,Math.min(v,100000))
+    if(final)el.value=o.collider[key][i]
+  }else if(el.dataset.vector){
     const [key,i]=el.dataset.vector
     o[key][i]=Math.max(key==='s'?.01:-100000,Math.min(v,100000))
     if(final)el.value=o[key][i]
@@ -158,7 +186,10 @@ function editInput(el,final){
     const key=el.dataset.field
     v=Math.max(+el.min,Math.min(+el.max,v))
     if(key.startsWith('@'))o.fields[key.slice(1)]=v
-    else o[key]=v
+    else if(key.includes('.')){
+      const [group,prop]=key.split('.')
+      o[group][prop]=v
+    }else o[key]=v
     for(const input of el.parentElement.querySelectorAll('input'))if(input!==el||final)input.value=v
   }else if(el.id==='name'){
     if(el.value.trim())o.name=el.value.trim()
@@ -352,7 +383,7 @@ async function changeScene(action){
     next=validate(JSON.parse(data.text))
 
   }else{
-    next=sceneOf(samples,action==='new')
+    next=action==='physicsScene'?physicsScene():sceneOf(samples,action==='new')
     await native.window('new')
   }
   const imported=await Promise.all(next.models.map(loadAsset))
@@ -367,13 +398,20 @@ async function changeScene(action){
   world.home();world.game(false);dock('library');refresh()
 }
 const menus={
-  file:[['new','file-plus','Yeni sahne','Ctrl+N'],['sample','mountain','Örnek sahne'],['open','folder-open','Sahne aç','Ctrl+O'],['save','save','Kaydet','Ctrl+S'],['saveAs','save-all','Farklı kaydet'],['import','import','Betik içe aktar']],
+  file:[['new','file-plus','Yeni sahne','Ctrl+N'],['sample','mountain','Örnek sahne'],['physicsScene','orbit','Fizik örneği'],['open','folder-open','Sahne aç','Ctrl+O'],['save','save','Kaydet','Ctrl+S'],['saveAs','save-all','Farklı kaydet'],['import','import','Betik içe aktar']],
   edit:[['undo','undo-2','Geri al','Ctrl+Z'],['redo','redo-2','Yinele','Ctrl+Y'],['duplicate','copy','Çoğalt','Ctrl+D'],['delete','trash-2','Sil','Del'],['rename','pencil','Sahneyi adlandır']],
   add:[...basic,...prefabs].map(t=>['add:'+t,catalog[t][2],catalog[t][0]]),
   object:[['focus','scan','Odaklan','F'],['duplicate','copy','Çoğalt','Ctrl+D'],['reset','rotate-ccw','Sıfırla'],['delete','trash-2','Sil','Del']],
   view:[['home','house','İlk açı'],['grid','grid-3x3','Izgara','G'],['snap','magnet','Adımlı dönüşüm','X'],['wire','waypoints','Tel kafes'],['layout','maximize','Geniş görünüm','Tab'],['console','terminal','Konsol']]
 }
 function menu(name,x,y){
+  if(name==='physics'){
+    const o=find(selected)
+    menus.physics=[
+      ...(!o.rigidbody?[['body','weight','Rigidbody']]:[]),
+      ...(!o.collider?[['boxCollider','box','Box Collider'],['sphereCollider','circle','Sphere Collider']]:[])
+    ]
+  }
   const items=name==='scripts'?[['newScript','plus','Yeni betik'],['import','import','İçe aktar'],...scene.scripts.map(s=>['attach:'+s.id,'file-code-2',s.name])]:menus[name]
   const pop=$('popup')
   pop.innerHTML=items.map(([id,img,label,key])=>`<button data-action="${id}">${icon(img)}${esc(label)}<small>${key||''}</small></button>`).join('')
@@ -412,12 +450,12 @@ async function play(){
   if(playing){stop();return}
   const id=++session
   playing=true;paused=false;working=true;keys.clear()
-  actors=scene.objects.filter(o=>o.visible&&o.script)
+  actors=scene.objects.filter(o=>o.visible&&(o.script||o.rigidbody||o.collider))
   runtime=structuredClone(actors)
   transport();world.game(true);inspect();dock('console')
-  log('▶  '+scene.name+'   ·   '+actors.length+' etkin betik')
+  log('▶  '+scene.name+'   ·   '+actors.filter(o=>o.script).length+' etkin betik')
   try{
-    const packet=await native.start(actors.map(o=>({source:scriptOf(o.script).code,fields:o.fields})))
+    const packet=await native.start(actors.map(({script,fields,p,r,s,rigidbody,collider})=>({source:scriptOf(script)?.code,fields,p,r,s,rigidbody,collider})))
     if(session!==id)return
     consume(packet)
     lastTime=performance.now()
@@ -476,7 +514,14 @@ async function action(id,el){
     case 'undo':return travel(past,future)
     case 'redo':return travel(future,past)
     case 'save':case 'saveAs':return save(id==='saveAs')
-    case 'open':case 'new':case 'sample':return changeScene(id)
+    case 'body': return edit(()=>{o.rigidbody=rigidbody()})
+    case 'removeBody': return edit(()=>{delete o.rigidbody})
+    case 'removeCollider': return edit(()=>{delete o.collider})
+    case 'boxCollider':case 'sphereCollider': return edit(()=>{
+      const {size,center}=world.bounds(o.id)
+      o.collider=collider(id==='boxCollider'?'box':'sphere',[...size],[...center])
+    })
+    case 'physicsScene':case 'open':case 'new':case 'sample':return changeScene(id)
     case 'visibility':return edit(()=>{const item=find(el.closest('.row').dataset.id);item.visible=!item.visible})
     case 'removeScript':return attach(selected,null)
     case 'script':return openCode(o?.script,!o?.script)
@@ -594,6 +639,13 @@ async function smoke(){
     scene.models.push(asset)
     add(asset.id)
     world.render()
+    await action('body')
+    await action('boxCollider')
+    check(find(selected).collider.size[0]>0 && find(selected).rigidbody.gravity,'Add components')
+    await action('removeCollider')
+    check(!find(selected).collider,'Remove component')
+    await action('undo')
+    check(find(selected).collider.shape==='box','Restore collider')
     const state=JSON.stringify(scene)
     check(await save(true),'Save')
     await changeScene('new')
@@ -601,6 +653,23 @@ async function smoke(){
     await changeScene('open')
     world.render()
     check(JSON.stringify(scene)===state,'GLB and scene round trip')
+    await changeScene('physicsScene')
+    validate(scene)
+    world.render()
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    await wait(450)
+    await native.test('capture','physics')
+    await play()
+    check(playing,$('console').textContent)
+    paused=true
+    for(let i=0;i<16;i++)await tick(.1)
+    const ball=runtime.find(o=>o.script)
+    check(Math.abs(ball.p[1]-.84)<.02,'Landing '+ball.p[1]+' '+$('console').textContent)
+    keys.add(' ')
+    await tick(.1)
+    check(ball.p[1]>1.2,'Jump '+ball.p[1])
+    stop()
+    check(find(selected).p[1]===3,'Physics restore')
     scene.scripts[0].code='print(missing);'
     await play()
     check(!playing&&$('console').textContent.includes('N301'),'Diagnostics')

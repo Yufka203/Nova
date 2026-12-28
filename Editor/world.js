@@ -282,6 +282,23 @@ export function createWorld(events) {
     Object.assign(box.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
     box.hidden=false
   }
+  const outline=new T.LineBasicMaterial({depthTest:false,transparent:true,opacity:.82})
+  const boxGuide=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry()),outline)
+  const sphereGuide=new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(1,16,10)),outline)
+  scene.add(boxGuide,sphereGuide)
+  function showCollider(){
+    boxGuide.visible=sphereGuide.visible=false
+    const root=roots.get(selected), c=events.find(selected)?.collider
+    if(game||!c||!root?.visible)return
+    const guide=c.shape==='box'?boxGuide:sphereGuide
+    guide.visible=true
+    guide.renderOrder=100
+    outline.color.set(c.trigger?0xffb454:0x52ffbd)
+    guide.quaternion.copy(root.quaternion)
+    guide.position.fromArray(c.center).multiply(root.scale).applyQuaternion(root.quaternion).add(root.position)
+    if(guide===boxGuide)guide.scale.fromArray(c.size).multiply(root.scale)
+    else guide.scale.setScalar(c.radius*Math.max(...root.scale.toArray()))
+  }
   function render(){
     if(!dirty)return
     const cam=game?gameCam:camera
@@ -290,6 +307,7 @@ export function createWorld(events) {
     if(wire&&!game){
       for(const group of roots.values()) group.traverse(m=>{if(m.isMesh){m.userData.old=m.material;m.material=wireMat}})
     }
+    showCollider()
     renderer.render(scene,cam)
     selectionBounds()
     if(wire&&!game)for(const group of roots.values()) group.traverse(m=>{if(m.isMesh){m.material=m.userData.old;delete m.userData.old}})
@@ -307,7 +325,21 @@ export function createWorld(events) {
     if(name==='wire'){wire=!wire;$('wire').classList.toggle('active',wire)}
     syncTools()
   }
-  return {rebuild,apply,render,home,focus,toggle,dropPoint,toggleProjection,
+  function bounds(id){
+    const root=roots.get(id)
+    const pose=[root.position.clone(),root.quaternion.clone(),root.scale.clone()]
+    root.position.setScalar(0)
+    root.quaternion.identity()
+    root.scale.setScalar(1)
+    const box=new T.Box3().setFromObject(root,true)
+    root.position.copy(pose[0])
+    root.quaternion.copy(pose[1])
+    root.scale.copy(pose[2])
+    root.updateMatrixWorld(true)
+    return {size:box.getSize(new T.Vector3()).toArray().map(n=>Math.min(100000,Math.max(.001,round(n)))),
+      center:box.getCenter(new T.Vector3()).toArray().map(round)}
+  }
+  return {bounds,rebuild,apply,render,home,focus,toggle,dropPoint,toggleProjection,
     isGame:()=>game,
     select(id){ selected=id;syncTools() },
     tool(t){mode=t;game=false;syncTools()},

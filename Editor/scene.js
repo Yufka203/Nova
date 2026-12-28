@@ -36,6 +36,50 @@ export function sceneOf(code,empty=false) {
   return { version:1,name:empty?'Yeni Sahne':'Gökyüzü Adası',objects,models:[],scripts:empty?[]:[script] }
 }
 
+export const rigidbody=()=>({mass:1,gravity:true,kinematic:false,freezeRotation:false,damping:.02})
+export const collider=(shape,size,center=[0,0,0])=>({
+  shape,size,center,radius:Math.max(...size)/2,trigger:false,friction:.45,bounce:0
+})
+
+export function physicsScene(){
+  const scene=sceneOf('',true)
+  scene.name='Fizik Atölyesi'
+  const player=object('sphere','Oyuncu',[0,3,1])
+  const script={id:crypto.randomUUID(),name:'Ball.nova',code:`expose(1, 12) float jump = 6;
+
+on start() { print("WASD ile hareket et, boşlukla zıpla."); }
+on fixed(float dt) {
+    Vector3 v = bodyVelocity();
+    setVelocity(Vector3(axis("horizontal") * 4, v.y, -axis("vertical") * 4));
+    if (isGrounded() && pressed("jump")) {
+        addImpulse(Vector3(0, jump, 0));
+    }
+    if (collisionEnter()) { print("Temas başladı"); }
+    if (triggerEnter()) { print("Hedefe ulaştın!"); }
+}
+`}
+  scene.scripts.push(script)
+  player.script=script.id
+  player.rigidbody=rigidbody()
+  player.rigidbody.freezeRotation=true
+  player.collider=collider('sphere',[1.68,1.68,1.68])
+  scene.objects.pop()
+  scene.objects[2].collider=collider('box',[9,.08,9],[0,-.04,0])
+  scene.objects.push(player)
+  for(let i=0;i<3;i++){
+    const box=object('cube','Kutu '+(i+1),[-2,.72+1.45*i,-1])
+    box.color=['#467dad','#50c5b0','#f6b975'][i]
+    box.rigidbody=rigidbody()
+    box.collider=collider('box',[1.4,1.4,1.4])
+    scene.objects.push(box)
+  }
+  const goal=object('pad','Hedef',[2.6,0,-2],undefined,.6)
+  goal.collider=collider('box',[4,.6,4],[0,.3,0])
+  goal.collider.trigger=true
+  scene.objects.push(goal)
+  return scene
+}
+
 export const special=o=>['camera','light'].includes(o.type)
 export function validate(data){
   function check(valid){if(!valid)throw Error('Bu dosya geçerli bir Nova sahnesi değil.')}
@@ -58,6 +102,13 @@ export function validate(data){
     check(typeof o.type==='string' && typeof o.color==='string' && Object.hasOwn(catalog,o.type) && vec(o.p) && vec(o.r) && vec(o.s) && o.s.every(n=>n>0)
       && typeof o.visible==='boolean' && /^#[0-9a-f]{6}$/i.test(o.color)
       && Number.isFinite(o.power) && o.power>=0 && o.power<=15 && Number.isFinite(o.fov) && o.fov>=10 && o.fov<=120)
+    const unit=n=>Number.isFinite(n)&&n>=0&&n<=1
+    const rb=o.rigidbody,c=o.collider
+    if(rb!==undefined)check(rb && !special(o) && Number.isFinite(rb.mass)&&rb.mass>=.01&&rb.mass<=10000&&unit(rb.damping)
+      && [rb.gravity,rb.kinematic,rb.freezeRotation].every(v=>typeof v==='boolean'))
+    if(c!==undefined)check(c && !special(o) && ['box','sphere'].includes(c.shape)&&vec(c.center)&&vec(c.size)
+      && c.size.every(n=>n>=.001)&&Number.isFinite(c.radius)&&c.radius>=.0005&&c.radius<=100000
+      && typeof c.trigger==='boolean'&&unit(c.friction)&&unit(c.bounce))
     check(o.script===null||data.scripts.some(s=>s.id===o.script))
     check(o.fields && !Array.isArray(o.fields)&&typeof o.fields==='object')
     for(const [k,v] of Object.entries(o.fields))check(/^\w+$/.test(k)&&Number.isFinite(v))

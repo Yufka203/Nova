@@ -4,6 +4,8 @@
 
 [![Nova 3D sahne editörü](Docs/Nova-Editor.png)](Editor/README.md)
 
+**[3D fizik](Editor/README.md#3d-fizik)** için **Dosya → Fizik örneği** sahnesini aç. Özellikler panelinden Rigidbody, Box Collider ve Sphere Collider ekleyebilir, Nova ile kuvvet uygulayıp temasları izleyebilirsin.
+
 ## Nova v0.2
 
 Nova, oyun mantığını C# benzeri bir sözdizimiyle yazmak için geliştirilen bir betik dilidir. C++20 çalışma zamanı kaynak kodu bir kez derler. Her oyun nesnesi aynı komutları kullanırken kendi değişkenlerini, girdilerini ve olaylarını saklar.

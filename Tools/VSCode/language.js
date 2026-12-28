@@ -39,6 +39,17 @@ fn('smoothstep', 'low, high, x', 'float', 'İki eşik arasında yumuşak 0–1 g
 fn('reflect', 'v, normal', 'Vector3', 'Vektörü yüzey normaline göre yansıtır.');
 fn('randomInt', 'min, max', 'int', 'Her iki uç dahil rastgele tam sayı.');
 fn('random', '', 'float', '0 dahil, 1 hariç rastgele sayı.');
+fn('addForce', 'vector', 'void', 'Bir fizik adımı boyunca kuvvet uygular (N).');
+fn('addImpulse', 'vector', 'void', 'Anlık itki uygular (N·s).');
+fn('setVelocity', 'vector', 'void', 'Dünya uzayındaki hızı ayarlar (m/s).');
+fn('bodyVelocity', '', 'Vector3', 'Rigidbody hızını döndürür.');
+fn('isGrounded', '', 'bool', 'Alttan katı bir yüzey destekliyorsa doğru.');
+fn('collisionEnter', '', 'bool', 'Yeni bir katı temas başladı.');
+fn('collisionStay', '', 'bool', 'Katı bir yüzeye temas ediyor.');
+fn('collisionExit', '', 'bool', 'Bir katı temas bitti.');
+fn('triggerEnter', '', 'bool', 'Bir tetikleyiciye giriş oldu.');
+fn('triggerStay', '', 'bool', 'Tetikleyici örtüşmesi var.');
+fn('triggerExit', '', 'bool', 'Bir tetikleyiciden çıkış oldu.');
 fn('seed', 'value', 'void', 'Bu nesnenin rastgele sayı dizisini yeniden başlatır.');
 fn('axis', 'name', 'float', 'Motorun verdiği -1 ile 1 arası girdi. Tanımsız eksen sıfır döndürür.');
 fn('toString', 'value', 'string', 'Değeri print biçiminde metne dönüştürür.');

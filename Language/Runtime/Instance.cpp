@@ -215,12 +215,32 @@ void Instance::execute(Event event) {
                     value = fn == Function::Button ? state.held :
                             fn == Function::Pressed ? edge.pressed : edge.released;
                 }
+            } else if (fn == Function::BodyVelocity) {
+                value = physics.velocity;
+            } else if (fn == Function::IsGrounded) {
+                value = physics.isGrounded;
+            } else if (fn == Function::CollisionEnter) {
+                value = physics.collisionEnter;
+            } else if (fn == Function::CollisionStay) {
+                value = physics.collisionStay;
+            } else if (fn == Function::CollisionExit) {
+                value = physics.collisionExit;
+            } else if (fn == Function::TriggerEnter) {
+                value = physics.triggerEnter;
+            } else if (fn == Function::TriggerStay) {
+                value = physics.triggerStay;
+            } else if (fn == Function::TriggerExit) {
+                value = physics.triggerExit;
+            } else if (fn == Function::AddForce || fn == Function::AddImpulse || fn == Function::SetVelocity) {
+                if (!signals--) throw ScriptError(at, "N408", "Fizik komutu sınırı aşıldı.");
+                if (physicsCommand) physicsCommand(signature(fn).name, std::get<Vector3>(args[0]));
             } else if (fn == Function::Emit) {
                 if (!signals--) throw ScriptError(at, "N408", "Olay gönderme sınırı aşıldı.");
                 if (signal) signal(std::get<std::string>(args[0]), args[1]);
             } else value = invoke(fn, args, at);
             stack.resize(stack.size() - args.size());
-            if (fn != Function::Emit && fn != Function::Seed) stack.push_back(std::move(value));
+            if (fn != Function::Emit && fn != Function::Seed && fn != Function::AddForce &&
+                fn != Function::AddImpulse && fn != Function::SetVelocity) stack.push_back(std::move(value));
             break;
         }
         case Op::Print: {

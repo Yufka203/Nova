@@ -98,11 +98,11 @@ exports.run = async () => {
     assert((await vscode.commands.getCommands()).includes('nova.inspect'));
     await replace('on fixed(float dt) { if (');
     const builtins = await labels();
-    for (const name of ['pressed','button','released','axis','rotateY','smoothstep','randomInt','random','reflect'])
+    for (const name of ['pressed','button','released','axis','rotateY','smoothstep','randomInt','random','reflect','bodyVelocity','isGrounded','collisionEnter','triggerExit'])
         assert(builtins.includes(name), name);
     await replace('on start() { ');
     assert((await labels()).includes('emit'));
-    assert((await labels()).includes('seed'));
+    for (const name of ['seed','addForce','addImpulse','setVelocity']) assert((await labels()).includes(name),name);
     const extension = vscode.extensions.getExtension('nova-engine.nova-language');
     const { overrides } = require(extension.extensionPath + '/inspector.js');
     const saved = { workspaceState: { get: () => [['speed', 6], ['removed', 1]] } };

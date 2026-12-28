@@ -52,7 +52,7 @@
     },
     {
       "name": "support.function.nova",
-      "match": "\\b(?:Vector3|abs|min|max|clamp|lerp|moveTowards|sin|cos|sqrt|floor|ceil|round|length|distance|normalize|dot|cross|button|pressed|released|emit|radians|degrees|atan2|rotateY|smoothstep|reflect|randomInt|random|seed|axis|toString|print|expose)\\b(?=\\s*\\()"
+      "match": "\\b(?:Vector3|abs|min|max|clamp|lerp|moveTowards|sin|cos|sqrt|floor|ceil|round|length|distance|normalize|dot|cross|button|pressed|released|emit|radians|degrees|atan2|rotateY|smoothstep|reflect|randomInt|random|seed|addForce|addImpulse|setVelocity|bodyVelocity|isGrounded|collisionEnter|collisionStay|collisionExit|triggerEnter|triggerStay|triggerExit|axis|toString|print|expose)\\b(?=\\s*\\()"
     },
     {
       "name": "constant.numeric.nova",

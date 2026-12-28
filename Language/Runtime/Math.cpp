@@ -19,7 +19,18 @@ constexpr Signature builtins[] = {
     {"released", F::Released, 1}, {"emit", F::Emit, 2},
     {"radians", F::Radians, 1}, {"degrees", F::Degrees, 1}, {"atan2", F::Atan2, 2},
     {"rotateY", F::RotateY, 2}, {"smoothstep", F::SmoothStep, 3}, {"reflect", F::Reflect, 2},
-    {"randomInt", F::RandomInt, 2}, {"random", F::Random, 0}, {"seed", F::Seed, 1}
+    {"randomInt", F::RandomInt, 2}, {"random", F::Random, 0}, {"seed", F::Seed, 1},
+    {"addForce", F::AddForce, 1},
+    {"addImpulse", F::AddImpulse, 1},
+    {"setVelocity", F::SetVelocity, 1},
+    {"bodyVelocity", F::BodyVelocity, 0},
+    {"isGrounded", F::IsGrounded, 0},
+    {"collisionEnter", F::CollisionEnter, 0},
+    {"collisionStay", F::CollisionStay, 0},
+    {"collisionExit", F::CollisionExit, 0},
+    {"triggerEnter", F::TriggerEnter, 0},
+    {"triggerStay", F::TriggerStay, 0},
+    {"triggerExit", F::TriggerExit, 0}
 };
 static_assert([] {
     for (std::size_t i = 0; i < std::size(builtins); ++i)
@@ -41,6 +52,9 @@ K resultType(F id, std::span<const K> args, Position at) {
     bool vectors = std::all_of(args.begin(), args.end(), [](K k){ return k == K::Vector3; });
     switch (id) {
     case F::RandomInt: if (integers) return K::Int; break;
+    case F::AddForce: case F::AddImpulse: case F::SetVelocity: if (vectors) return K::Void; break;
+    case F::BodyVelocity: return K::Vector3;
+    case F::IsGrounded: case F::CollisionEnter: case F::CollisionStay: case F::CollisionExit: case F::TriggerEnter: case F::TriggerStay: case F::TriggerExit: return K::Bool;
     case F::Seed: if (integers) return K::Void; break;
     case F::Random: return K::Float;
     case F::RotateY: if (args[0] == K::Vector3 && numeric(args[1])) return K::Vector3; break;

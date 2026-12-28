@@ -4,6 +4,7 @@ cd /d "%~dp0"
 if not exist "build\Release\nova_editor_host.exe" goto setup
 if not exist "build\Release\nova.exe" goto setup
 if not exist "Editor\node_modules\electron\dist\electron.exe" goto setup
+if not exist "Editor\node_modules\cannon-es\dist\cannon-es.cjs.js" goto setup
 if not exist "Editor\dist\code.js" goto setup
 goto launch
 

@@ -56,7 +56,15 @@ struct Limits {
 using Signal = std::function<void(std::string_view, const Value&)>;
 using Output = std::function<void(std::string_view)>;
 
+struct PhysicsState {
+    Vector3 velocity{};
+    bool isGrounded = false, collisionEnter = false, collisionStay = false, collisionExit = false, triggerEnter = false, triggerStay = false, triggerExit = false;
+};
+
 class Instance {
+    PhysicsState physics;
+    std::function<void(std::string_view, Vector3)> physicsCommand;
+
     std::shared_ptr<const detail::Code> code;
     struct Caller {
         const std::vector<detail::Instruction>* tape;
@@ -81,6 +89,10 @@ public:
     explicit Instance(const Script& script, Output output = {}, Limits limits = {}, Signal signal = {});
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
+    void onPhysicsCommand(std::function<void(std::string_view, Vector3)> handler) {
+        physicsCommand = std::move(handler);
+    }
+    void setPhysics(const PhysicsState& state) { physics = state; }
     void start();
     void fixed(float seconds);
     void frame(float seconds);

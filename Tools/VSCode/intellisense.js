@@ -48,7 +48,7 @@ function complete(doc, position) {
         if (before === 'const') return result;
         suggest('const', kinds.Keyword, 'Salt okunur değişken', 'const $1 $2 = $3;$0');
         suggestFunction(functions.get('emit'), true);
-        suggestFunction(functions.get('seed'), true);
+        for (const name of ['seed', 'addForce', 'addImpulse', 'setVelocity']) suggestFunction(functions.get(name), true);
         suggest('print', kinds.Function, functions.get('print').label, 'print($1);$0');
         suggest('if', kinds.Keyword, 'Koşul', 'if ($1) {\n\t$0\n}');
         suggest('for', kinds.Keyword, 'Sayaçlı döngü', 'for (int i = 0; i < $1; i++) {\n\t$0\n}');

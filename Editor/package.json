@@ -6,7 +6,7 @@
   "scripts": {
     "prepare": "esbuild code-editor.js --bundle --format=esm --outfile=dist/code.js",
     "start": "electron .",
-    "test": "node --test runtime.test.cjs && electron . --smoke"
+    "test": "node --test runtime.test.cjs physics.test.cjs && electron . --smoke"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
@@ -16,6 +16,7 @@
     "@codemirror/view": "6.44.5",
     "@fontsource-variable/inter": "6.0.1",
     "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "cannon-es": "0.20.0",
     "codemirror": "6.0.2",
     "electron": "45.8.2",
     "lucide": "1.96.0",
