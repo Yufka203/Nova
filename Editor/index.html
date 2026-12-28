@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bufz0ylsvH5VX0RelLTkdCzDLj+JPhHmKTdEC0GXlzs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src blob: data:; object-src 'none'; base-uri 'none'">
+<title>Nova Engine</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script src="node_modules/lucide/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+    <path d="M3 25 8 7h5l7 11 2-7 5 2-4 13h-5L11 15 8 25Z" fill="#b29bff"/>
+    <path d="M25 1q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#80e5ff"/></svg>NOVA</div>
+  <nav><button data-menu="file">Dosya</button><button data-menu="edit">Düzenle</button><button data-menu="add">Nesne</button><button data-menu="view">Görünüm</button><button data-action="help">Yardım</button></nav>
+  <div class="title"><i data-lucide="layers-3"></i><span id="title"></span><span class="dim">/</span> Nova Engine</div>
+  <div class="window"><button data-action="min"><i data-lucide="minus"></i></button><button data-action="max"><i data-lucide="square"></i></button><button data-action="close"><i data-lucide="x"></i></button></div>
+</header>
+<div class="bar">
+  <button class="new" data-menu="add"><i data-lucide="plus"></i>Ekle<i data-lucide="chevron-down"></i></button>
+  <button data-action="save" title="Sahneyi kaydet · Ctrl+S"><i data-lucide="save"></i></button>
+  <b class="sep"></b><button id="undo" data-action="undo" title="Geri al · Ctrl+Z"><i data-lucide="undo-2"></i></button>
+  <button id="redo" data-action="redo" title="Yinele · Ctrl+Y"><i data-lucide="redo-2"></i></button>
+  <div class="transport">
+    <button id="play" data-action="play" title="Oynat / Durdur · F5"><i data-lucide="play"></i> Oynat</button>
+    <button id="pause" data-action="pause" title="Duraklat"><i data-lucide="pause"></i></button>
+    <button id="step" data-action="step" title="Bir kare ilerle"><i data-lucide="step-forward"></i></button>
+  </div>
+  <span class="spacer"></span>
+  <button data-action="script" title="Nova kod editörü"><i data-lucide="square-code"></i> Nova</button>
+  <b class="sep"></b><button data-action="layout" title="Sahneyi genişlet · Tab"><i data-lucide="panels-top-left"></i> Yerleşim</button>
+</div>
+<main>
+  <section class="hierarchy">
+    <div class="head"><i data-lucide="list-tree"></i>Hiyerarşi<span class="spacer"></span><button data-menu="add" title="Nesne ekle"><i data-lucide="plus"></i></button></div>
+    <label class="search"><i data-lucide="search"></i><input id="objectSearch" placeholder="Nesne ara…" spellcheck="false"></label>
+    <div id="root"></div><div id="tree"></div>
+    <div id="count"></div>
+  </section>
+  <section class="center">
+    <div class="head tabs">
+      <button data-action="scene" id="sceneTab" class="active"><i data-lucide="box"></i>Sahne</button>
+      <button data-action="game" id="gameTab"><i data-lucide="gamepad-2"></i>Oyun</button>
+      <span class="spacer"></span>
+      <button id="grid" data-action="grid" title="Izgara · G"><i data-lucide="grid-3x3"></i></button>
+      <button id="snap" data-action="snap" title="Adımlı dönüşüm · X"><i data-lucide="magnet"></i></button>
+      <button id="wire" data-action="wire" title="Tel kafes"><i data-lucide="waypoints"></i></button>
+      <b class="sep"></b><button data-action="layout" title="Büyüt · Tab"><i data-lucide="maximize"></i></button>
+    </div>
+    <div id="stage">
+      <canvas id="view" tabindex="0"></canvas>
+      <div class="hud" id="selection" hidden></div>
+      <div class="tools hud">
+        <button data-tool="pick" title="Seç · Q"><i data-lucide="mouse-pointer-2"></i></button>
+        <button data-tool="translate" title="Taşı · W"><i data-lucide="move-3d"></i></button>
+        <button data-tool="rotate" title="Döndür · E"><i data-lucide="rotate-3d"></i></button>
+        <button data-tool="scale" title="Ölçekle · R"><i data-lucide="scaling"></i></button>
+        <b></b><button data-action="focus" title="Seçime odaklan · F"><i data-lucide="scan"></i></button>
+      </div>
+      <div id="axis" class="hud"><svg width="84" height="84"></svg></div>
+      <button class="hud" id="perspective" data-action="projection">Perspektif</button>
+      <div id="viewInfo" class="hud"><i data-lucide="mouse"></i> Sürükle · Döndür <span>Shift · Kaydır</span><span>F · Odaklan</span></div>
+      <div id="playing"></div>
+    </div>
+  </section>
+  <section class="inspector">
+    <div class="head"><i data-lucide="sliders-horizontal"></i>Özellikler<span class="spacer"></span><button data-menu="object" title="Nesne işlemleri"><i data-lucide="ellipsis"></i></button></div>
+    <div id="details"></div>
+  </section>
+  <section class="dock">
+    <div class="head tabs">
+      <button class="active" data-dock="library"><i data-lucide="folder-open"></i>Varlıklar</button>
+      <button data-dock="console"><i data-lucide="terminal"></i>Konsol <span id="logCount"></span></button>
+      <span class="spacer"></span>
+      <label class="search"><i data-lucide="search"></i><input id="assetSearch" placeholder="Varlık ara…" spellcheck="false"></label>
+      <button id="import" data-action="import"><i data-lucide="import"></i>İçe aktar</button>
+      <button id="clear" data-action="clear" hidden><i data-lucide="trash-2"></i>Temizle</button>
+    </div>
+    <div id="library"><div id="categories"></div><div class="shelf"><div id="crumb"></div><div id="assets"></div></div></div>
+    <div id="console" hidden></div>
+  </section>
+</main>
+<footer><span class="dot"></span><span id="status">Hazır</span><span class="spacer"></span><span id="fps"></span><b class="sep"></b><span>WebGL 2</span><b class="sep"></b><span class="purple">Nova Engine 0.1</span></footer>
+<div id="popup" hidden></div>
+<dialog id="modal"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

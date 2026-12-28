@@ -1,4 +1,10 @@
-# Nova Engine · Nova v0.2
+# Nova Engine
+
+**[Nova Editor 0.1](Editor/README.md)** ile 3D sahne oluştur, Nova betiği bağla ve sonucunu canlı olarak dene. Windows'ta proje kökündeki **Nova Editor.cmd** dosyasını aç. Örnek sahnede **F5** ile başla, **WASD** ile hareket et ve **Esc** ile düzenlemeye dön.
+
+[![Nova 3D sahne editörü](Docs/Nova-Editor.png)](Editor/README.md)
+
+## Nova v0.2
 
 Nova, oyun mantığını C# benzeri bir sözdizimiyle yazmak için geliştirilen bir betik dilidir. C++20 çalışma zamanı kaynak kodu bir kez derler. Her oyun nesnesi aynı komutları kullanırken kendi değişkenlerini, girdilerini ve olaylarını saklar.
 
@@ -81,4 +87,4 @@ Varsayılan çalışma bir kare sürer. Komut satırı ve VS Code sabit girdi si
 
 ## Projenin kapsamı
 
-Bu sürümde komut satırı araçları, derleyici, bellek içi sanal makine, C++ motor bağlantısı ve VS Code desteği bulunur. Grafik çizimi, çarpışma motoru, sahne kaydı ve görsel sahne editörü henüz yoktur.
+Bu sürümde 3D sahne editörü, GLB içe aktarma, sahne kaydı, Nova betik desteği, komut satırı araçları, bellek içi sanal makine, C++ motor bağlantısı ve VS Code eklentisi bulunur. Çarpışma motoru ve bağımsız oyun dışa aktarma henüz yoktur.

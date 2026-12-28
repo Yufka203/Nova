@@ -1,0 +1,27 @@
+{
+  "name": "nova-editor",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "prepare": "esbuild code-editor.js --bundle --format=esm --outfile=dist/code.js",
+    "start": "electron .",
+    "test": "node --test runtime.test.cjs && electron . --smoke"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "@codemirror/view": "6.44.5",
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "codemirror": "6.0.2",
+    "electron": "45.8.2",
+    "lucide": "1.96.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

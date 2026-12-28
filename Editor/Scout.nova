@@ -1,0 +1,21 @@
+// WASD ile hareket et, boşlukla yüksel.
+expose(0, 12) float speed = 3;
+expose(0, 1) float bob = 0.12;
+Vector3 position = Vector3.Zero;
+Vector3 rotation = Vector3.Zero;
+float time = 0;
+
+on start() {
+    print("Keşif aracı hazır");
+}
+
+on frame(float dt) {
+    time += dt;
+    Vector3 direction = Vector3(axis("horizontal"), 0, -axis("vertical"));
+    if (length(direction) > 1) { direction = normalize(direction); }
+    position += direction * speed * dt;
+    float target = sin(time * 2.5) * bob;
+    if (button("jump")) { target += 1.5; }
+    position.y = moveTowards(position.y, target, dt * 4);
+    rotation.y = sin(time * 1.5) * 12;
+}

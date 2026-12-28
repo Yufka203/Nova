@@ -23,6 +23,8 @@ add_library(nova_runtime
 target_include_directories(nova_runtime PUBLIC Language/Runtime)
 target_link_libraries(nova_runtime PUBLIC nova_parser)
 add_library(Nova::Runtime ALIAS nova_runtime)
+add_executable(nova_editor_host Editor/Host.cpp)
+target_link_libraries(nova_editor_host PRIVATE Nova::Runtime)
 add_executable(nova_host Examples/Host.cpp)
 target_link_libraries(nova_host PRIVATE Nova::Runtime)
 add_executable(nova Language/Runtime/Run.cpp)
